@@ -1,0 +1,43 @@
+name: Compilar APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicador-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle 8.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Compilar APK de depuración
+        run: gradle assembleDebug --no-daemon
+
+      - name: Verificar que la APK existe
+        run: test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar la APK en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ github.run_number }}"
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk             --repo "${{ github.repository }}"             --title "APK $TAG"             --notes "APK instalable generada automáticamente por GitHub Actions. Ejecución: ${{ github.run_id }}."

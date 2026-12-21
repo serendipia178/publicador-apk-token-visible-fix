@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a2463">
+<title>Publicador APK · v1</title>
+<style>
+:root{--n1:#0a2463;--n2:#1457d9;--ok:#12a06a;--er:#d63c3c;--bg:#eef3fb;--card:#fff;--tx:#14213d;--mu:#62718f;--ln:#dbe4f2;--soft:#f3f6fc;--mint:#3ee6a8}
+[data-theme=dark]{--bg:#000;--card:#0b0b0b;--tx:#f2f2f2;--mu:#a6a6a6;--ln:#2a2a2a;--soft:#141414;--n2:#ff8a00;--n1:#111;--mint:#ffb300}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.app{max-width:560px;margin:0 auto;padding:0 0 40px}
+header{background:var(--n1);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header b{font-size:1.15rem;display:block}
+header small{opacity:.8;font-size:.8rem}
+.tg{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:14px 14px 0;box-shadow:0 2px 10px rgba(20,40,90,.07)}
+.card h2{font-size:1rem;margin:0 0 10px}
+label{display:block;font-size:.88rem;font-weight:600;margin:12px 0 5px;color:var(--mu)}
+input,select{width:100%;padding:12px 13px;border:1.5px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:16px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+button{font:inherit;cursor:pointer}
+.btn{padding:11px 16px;border-radius:12px;border:1.5px solid var(--n2);background:var(--card);color:var(--n2);font-weight:700;text-decoration:none;display:inline-block;text-align:center}
+.btn.pri{background:var(--n2);color:#fff;border-color:var(--n2)}
+.btn.big{display:block;width:100%;padding:16px;border-radius:40px;background:var(--mint);color:#042a1d;border:0;font-size:1.1rem;font-weight:800;letter-spacing:.04em;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.btn.big[disabled]{opacity:.5;cursor:default}
+.hint{color:var(--mu);font-size:.84rem;margin:6px 0 0}
+.warn{background:#fff6e0;color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:.88rem;margin-top:10px}
+[data-theme=dark] .warn{background:#211a06;color:#ffd77a}
+.ok{color:var(--ok);font-weight:600}
+.er{color:var(--er);font-weight:600}
+ol.steps{list-style:none;padding:0;margin:14px 0 0}
+ol.steps li{padding:8px 0;border-top:1px solid var(--ln);color:var(--mu);display:flex;gap:10px;align-items:center}
+ol.steps li:first-child{border-top:0}
+ol.steps li i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ln);flex:none}
+ol.steps li.run{color:var(--tx);font-weight:600}
+ol.steps li.run i{border-color:var(--n2);border-top-color:transparent;animation:sp 1s linear infinite}
+ol.steps li.done{color:var(--tx)}
+ol.steps li.done i{background:var(--ok);border-color:var(--ok)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bar{height:10px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--n2),var(--mint));transition:width .4s}
+#sx{margin-top:10px;min-height:1.4em;font-size:.95rem}
+.res{background:var(--soft);border-radius:14px;padding:14px;margin-top:14px}
+.res code{word-break:break-all;font-size:.85rem}
+.app-item{border-top:1px solid var(--ln);padding:10px 0;display:flex;flex-direction:column;gap:6px}
+.app-item:first-child{border-top:0}
+.app-item .acts{display:flex;gap:8px;flex-wrap:wrap}
+.app-item small{color:var(--mu)}
+.empty{color:var(--mu);font-size:.92rem}
+footer{text-align:center;color:var(--mu);font-size:.78rem;margin-top:22px}
+@media (prefers-reduced-motion:reduce){ol.steps li.run i,.bar i{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div><b>Publicador APK</b><small>De tu app HTML a un APK descargable</small></div>
+  <button class="tg" id="th" type="button" aria-label="Cambiar tema">☾</button>
+</header>
+
+<!-- 1. Cuenta -->
+<section class="card" id="tokCard">
+  <h2>1 · Cuenta de GitHub</h2>
+  <p class="hint">Introduce aquí tu token al abrir la aplicación. Se mantiene solo durante esta sesión y se borra al terminar cada intento.</p>
+  <p class="hint">Necesitas un token clásico de GitHub con los permisos <b>repo</b> y <b>workflow</b>. Se crea en GitHub en un clic:</p>
+  <p style="margin:10px 0"><a class="btn" id="tokLink" target="_blank" rel="noopener noreferrer">Crear token con los permisos</a></p>
+  <label for="tok">Token clásico (ghp_)</label>
+  <div class="row">
+    <input id="tok" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Pégalo aquí">
+    <button class="btn" id="eye" type="button">Ver</button>
+  </div>
+  <p class="hint">El token se utiliza únicamente contra api.github.com y se borra al terminar el intento. No lo compartas ni lo pegues en repositorios o informes.</p>
+  <p id="acct" class="hint"></p>
+</section>
+
+
+
+<!-- 2. Aplicación -->
+<section class="card">
+  <h2>2 · Tu aplicación</h2>
+  <button class="btn pri" id="pick" type="button">Elegir archivo HTML</button>
+  <p class="hint" id="fileMsg">Ningún archivo elegido.</p>
+
+  <label for="appName">Nombre de la app</label>
+  <input id="appName" maxlength="40" placeholder="Calculadora Carbono">
+  <p class="hint" id="repoHint">Se usará como nombre del repositorio y de la app.</p>
+
+  <label for="desc">Descripción (opcional)</label>
+  <input id="desc" maxlength="120" placeholder="Calculadora con bóveda de contraseñas">
+
+  <label for="ver">Versión</label>
+  <input id="ver" maxlength="12" value="1.0">
+
+  <label for="inet">¿Necesita internet?</label>
+  <select id="inet">
+    <option value="no">No, funciona sin conexión</option>
+    <option value="yes">Sí, carga recursos de internet</option>
+  </select>
+
+  <label for="author">Autor (para la licencia)</label>
+  <input id="author" maxlength="60" value="Fernando Juan">
+
+  <div class="warn">El repositorio se crea como <b>público</b> para que puedas compartir y descargar la APK sin autenticarte. El código HTML que subas también quedará visible en GitHub.</div>
+  <p class="hint">La APK se compila en modo depuración y queda firmada para instalarse. Como GitHub utiliza máquinas temporales, una APK posterior puede tener otra firma: para sustituir una versión ya instalada quizá debas desinstalarla primero.</p>
+  <div id="warns"></div>
+</section>
+
+<!-- 3. Publicar -->
+<section class="card">
+  <h2>3 · Crear el APK</h2>
+  <button class="btn big" id="go" type="button">CREAR APK</button>
+  <ol class="steps" id="steps">
+    <li><i></i>Comprobar tu cuenta</li>
+    <li><i></i>Preparar el repositorio</li>
+    <li><i></i>Subir el código</li>
+    <li><i></i>Compilar el APK en GitHub</li>
+    <li><i></i>Preparar la descarga</li>
+  </ol>
+  <div class="bar"><i id="barI"></i></div>
+  <div id="sx" role="status" aria-live="polite"></div>
+
+  <div class="res" id="result" hidden>
+    <p class="ok" id="resTitle"></p>
+    <a class="btn pri" id="apkLink" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin:10px 0">Descargar APK a este dispositivo</a>
+    <p class="hint">Cuando termine la descarga, ábrelo desde Descargas o desde el gestor de archivos para instalarlo. Si Android lo bloquea, permite instalar apps desde este navegador.</p>
+    <p class="hint">Código fuente (repositorio público): <a id="repoLink" target="_blank" rel="noopener noreferrer">ver el repositorio</a></p>
+    <p class="hint"><a id="runLink" target="_blank" rel="noopener noreferrer">Ver esta compilación en GitHub</a></p>
+    <button class="btn" id="copyApk" type="button" hidden style="margin-top:8px">Copiar enlace de descarga</button>
+    <button class="btn" id="copyTrace" type="button" hidden style="margin-top:8px">Ver / copiar informe de error</button>
+    <textarea id="traceView" readonly hidden aria-label="Informe de error" style="width:100%;min-height:190px;margin-top:10px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx);font:13px/1.4 monospace"></textarea>
+  </div>
+</section>
+
+<!-- Mis apps -->
+<section class="card">
+  <h2>Mis apps</h2>
+  <div id="apps"></div>
+</section>
+
+<footer>
+  <button class="btn" id="downloadSelf" type="button">Descargar esta app al dispositivo</button>
+  <p>Publicador APK · Código abierto (MIT) · Fernando Juan</p>
+</footer>
+</div>
+
+<input type="file" id="fi" accept=".html,.htm" hidden>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const API = 'https://api.github.com';
+const APPS_KEY = 'publicador_apk_v1';
+const THEME_KEY = 'publicador_tema';
+const STEPS = ['Comprobar tu cuenta', 'Preparar el repositorio', 'Subir el código', 'Compilar el APK en GitHub', 'Preparar la descarga'];
+const TOKEN_LINK = 'https://github.com/settings/tokens/new?scopes=repo,workflow&description=Publicador%20APK&default_expires_at=7';
+const WORKFLOW_FILE = 'build-apk.yml';
+
+let htmlText = '';
+let fileName = '';
+let busy = false;
+let trace = [];
+let lastError = '';
+
+/* GENERADOR-INICIO ============================================ */
+const JAVA_KW = new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null'.split(' '));
+
+function slugify(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+}
+function seg(s) {
+  let x = String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!x) x = 'app';
+  if (!/^[a-z]/.test(x)) x = 'a' + x;
+  if (JAVA_KW.has(x)) x = 'x' + x;
+  return x;
+}
+function pkgFor(login, repo) {
+  return 'io.github.' + seg(login) + '.' + seg(repo.replace(/-/g, ''));
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function safeText(s) { return String(s || '').replace(/["\\\r\n]/g, ' ').trim(); }
+function safeVer(v) { return String(v || '1.0').replace(/[^0-9A-Za-z.\-]/g, '').slice(0, 12) || '1.0'; }
+function fill(t, v) {
+  return t.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (v[k] !== undefined ? v[k] : m));
+}
+
+const T_SETTINGS = `pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "{{SLUG}}"
+include ':app'
+`;
+
+const T_ROOT_GRADLE = `plugins {
+    id 'com.android.application' version '8.2.2' apply false
+}
+`;
+
+const T_GRADLE_PROPS = `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+`;
+
+const T_APP_GRADLE = `plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace '{{PKG}}'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "{{PKG}}"
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+        versionName "{{VER}}"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
+`;
+
+const T_MANIFEST = `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+{{INET}}
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Publicado">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+`;
+
+const T_ACTIVITY = `package {{PKG}};
+
+import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewClientCompat;
+
+/**
+ * {{NAME_Q}}: aloja la aplicación web (assets/index.html) en un WebView.
+ */
+public class MainActivity extends AppCompatActivity {
+
+    // Origen local y seguro (permite portapapeles y funciones criptográficas)
+    private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
+
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+
+    // Resultado del selector de archivos (input type="file" de la app)
+    private final ActivityResultLauncher<Intent> fileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(
+                            WebChromeClient.FileChooserParams.parseResult(result.getResultCode(), result.getData()));
+                    filePathCallback = null;
+                }
+            });
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        webView.setWebViewClient(new WebViewClientCompat() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return loader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri target = request.getUrl();
+                if ("appassets.androidplatform.net".equals(target.getHost())) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, target));
+                } catch (ActivityNotFoundException ignored) {
+                    // No hay una aplicación externa capaz de abrir este enlace.
+                }
+                return true;
+            }
+        });
+
+        // Ventanas de aviso (alert/confirm/prompt) y selector de archivos
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+                try {
+                    fileLauncher.launch(params.createIntent());
+                } catch (ActivityNotFoundException e) {
+                    filePathCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        // Botón Atrás: si la app define window.carbonBack y lo gestiona, no sale
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                webView.evaluateJavascript(
+                        "(function(){return typeof window.carbonBack==='function' && window.carbonBack();})()",
+                        value -> {
+                            if (!"true".equals(value)) {
+                                finish();
+                            }
+                        });
+            }
+        });
+
+        if (savedInstanceState == null) {
+            webView.loadUrl(APP_URL);
+        } else {
+            webView.restoreState(savedInstanceState);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        webView.saveState(outState);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        webView.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        webView.onResume();
+    }
+}
+`;
+
+const T_STRINGS = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">{{NAME}}</string>
+</resources>
+`;
+
+const T_THEMES = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Publicado" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+</resources>
+`;
+
+const T_ICON = `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#0A2463" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M54,30a24,24 0 1,0 0.01,0z"/>
+</vector>
+`;
+
+const T_WORKFLOW = `name: Compilar APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicador-apk-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle 8.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Compilar APK de depuración
+        run: gradle assembleDebug --no-daemon
+
+      - name: Verificar que la APK existe
+        run: test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar la APK en Releases
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          TAG="v\${{ github.run_number }}"
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \
+            --repo "\${{ github.repository }}" \
+            --title "APK $TAG" \
+            --notes "APK instalable generada automáticamente por GitHub Actions. Ejecución: \${{ github.run_id }}."
+`;
+
+const T_LICENSE = `MIT License
+
+Copyright (c) {{YEAR}} {{AUTHOR}}
+
+Se concede permiso, de forma gratuita, a cualquier persona que obtenga una copia
+de este software y de los archivos de documentación asociados, para utilizarlo
+sin restricción, incluyendo sin limitación los derechos de usar, copiar, modificar,
+fusionar, publicar, distribuir, sublicenciar y/o vender copias del Software, con
+sujeción a las siguientes condiciones:
+
+El aviso de copyright anterior y este aviso de permiso se incluirán en todas las
+copias o partes sustanciales del Software.
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O
+IMPLÍCITA. EN NINGÚN CASO LOS AUTORES O TITULARES DEL COPYRIGHT SERÁN RESPONSABLES
+DE NINGUNA RECLAMACIÓN, DAÑO U OTRA RESPONSABILIDAD.
+`;
+
+const T_README = `# {{NAME_Q}}
+
+{{DESC}}
+
+Versión {{VER}}. Código abierto bajo licencia MIT. © {{YEAR}} {{AUTHOR}}.
+
+## Descargar
+
+El APK de depuración se publica en la sección **Releases** de este repositorio.
+Ábrelo desde el móvil y permite la instalación desde el navegador si Android lo pide.
+
+## Compilar
+
+Se compila con GitHub Actions (ver \`.github/workflows/build-apk.yml\`).
+Para compilarlo en tu ordenador, abre el proyecto con Android Studio.
+`;
+
+const T_GITIGNORE = `*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+app/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+`;
+
+function buildFiles(o) {
+  const v = {
+    NAME: esc(o.name),
+    NAME_Q: safeText(o.name),
+    PKG: o.pkg,
+    SLUG: o.repo,
+    DESC: safeText(o.desc) || 'Aplicación publicada con Publicador APK.',
+    VER: safeVer(o.ver),
+    YEAR: String(o.year),
+    AUTHOR: safeText(o.author) || 'Autor',
+    INET: o.inet ? '    <uses-permission android:name="android.permission.INTERNET" />\n' : ''
+  };
+  const pkgPath = v.PKG.split('.').join('/');
+  return [
+    { path: '.github/workflows/build-apk.yml', content: fill(T_WORKFLOW, v) },
+    { path: 'settings.gradle', content: fill(T_SETTINGS, v) },
+    { path: 'build.gradle', content: T_ROOT_GRADLE },
+    { path: 'gradle.properties', content: T_GRADLE_PROPS },
+    { path: 'app/build.gradle', content: fill(T_APP_GRADLE, v) },
+    { path: 'app/src/main/AndroidManifest.xml', content: fill(T_MANIFEST, v) },
+    { path: 'app/src/main/java/' + pkgPath + '/MainActivity.java', content: fill(T_ACTIVITY, v) },
+    { path: 'app/src/main/res/values/strings.xml', content: fill(T_STRINGS, v) },
+    { path: 'app/src/main/res/values/themes.xml', content: fill(T_THEMES, v) },
+    { path: 'app/src/main/res/drawable/ic_launcher.xml', content: T_ICON },
+    { path: 'app/src/main/assets/index.html', content: o.html },
+    { path: 'LICENSE', content: fill(T_LICENSE, v) },
+    { path: 'README.md', content: fill(T_README, v) },
+    { path: '.gitignore', content: T_GITIGNORE }
+  ];
+}
+/* GENERADOR-FIN ============================================== */
+
+/* ---------- Utilidades de la interfaz ---------- */
+function setSx(msg, cls) {
+  const s = $('#sx');
+  s.textContent = msg;
+  s.className = cls || '';
+}
+function setBar(p) { $('#barI').style.width = Math.max(0, Math.min(100, p)) + '%'; }
+function setStep(i) {
+  document.querySelectorAll('#steps li').forEach((li, k) => {
+    li.className = k < i ? 'done' : k === i ? 'run' : '';
+  });
+}
+function allDone() { document.querySelectorAll('#steps li').forEach(li => li.className = 'done'); }
+function resetSteps() {
+  document.querySelectorAll('#steps li').forEach(li => li.className = '');
+  setBar(0);
+}
+function log(t) { trace.push(new Date().toLocaleTimeString('es') + ' ' + t); }
+function theme(t) {
+  document.documentElement.dataset.theme = t;
+  $('#th').textContent = t === 'dark' ? '☀' : '☾';
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+$('#th').onclick = () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+/* ---------- Llamadas a la API de GitHub ---------- */
+class Stop extends Error {}
+function fail(msg) { throw new Stop(msg); }
+
+async function gh(tok, method, path, body) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    Authorization: 'Bearer ' + tok,
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(API + path, {
+    method, headers, body: body ? JSON.stringify(body) : undefined
+  });
+  let d = null;
+  try { d = await r.json(); } catch (e) {}
+  log(method + ' ' + path.replace(/^\/repos\/[^/]+\/[^/]+/, '/repos/{o}/{r}') + ' → ' + r.status);
+  return { ok: r.ok, status: r.status, d };
+}
+
+function explain(r, ctx) {
+  const msg = r.d && r.d.message ? ' (' + r.d.message + ')' : '';
+  if (r.status === 401) return 'El token no es válido o ha caducado. Crea uno nuevo.';
+  if (r.status === 403 && /rate limit/i.test(msg)) return 'GitHub limita las peticiones por un rato. Espera unos minutos y vuelve a intentarlo.';
+  if (r.status === 403) return 'El token no tiene permisos suficientes. Necesita repo y workflow.';
+  if (ctx === 'ref' && r.status === 404) return 'GitHub rechazó subir el flujo de compilación. Revisa que el token tenga el permiso workflow.';
+  return (ctx || 'Error de GitHub') + ' (' + r.status + ')' + msg;
+}
+
+/* ---------- Análisis del HTML antes de publicar ---------- */
+function scanExternal(h) {
+  const found = new Set();
+  const patterns = [
+    /(?:src|href|poster|action)\s*=\s*["'](https?:\/\/[^"']+)/gi,
+    /(?:fetch|import)\s*\(\s*["'](https?:\/\/[^"']+)/gi,
+    /(?:axios\.(?:get|post|put|delete)|XMLHttpRequest)\s*\([^)]*["'](https?:\/\/[^"']+)/gi,
+    /@import\s+(?:url\()?\s*["']?(https?:\/\/[^"')\s]+)/gi,
+    /url\(\s*["']?(https?:\/\/[^"')\s]+)/gi,
+    /wss?:\/\/[^\s"'<>]+/gi
+  ];
+  for (const re of patterns) {
+    let m;
+    while ((m = re.exec(h)) && found.size < 10) found.add(m[1] || m[0]);
+  }
+  return [...found];
+}
+function scanRelativeAssets(h) {
+  const found = new Set();
+  const re = /(?:src|href|poster)\s*=\s*["']([^"']+)["']/gi;
+  let m;
+  while ((m = re.exec(h)) && found.size < 10) {
+    const u = m[1].trim();
+    if (u && !/^(?:https?:|data:|blob:|#|mailto:|tel:|javascript:|\/\/)/i.test(u)) found.add(u);
+  }
+  return [...found];
+}
+function checkHtml() {
+  const w = [];
+  if (!htmlText) return w;
+  if (!/<html[\s>]/i.test(htmlText) && !/<!doctype/i.test(htmlText)) w.push('El archivo no parece una página HTML completa.');
+  const ext = scanExternal(htmlText);
+  if (ext.length && $('#inet').value === 'no') {
+    w.push('Se detectaron conexiones o recursos externos. Activa «Sí, carga recursos de internet» para añadir el permiso de red: ' + ext.slice(0,4).join(', '));
+  }
+  if (ext.length && /content-security-policy/i.test(htmlText) && /default-src\s+["']?none/i.test(htmlText)) {
+    w.push('Tu HTML contiene una Política de Seguridad (CSP) restrictiva. El permiso de internet de Android no la elimina: puede seguir bloqueando dominios externos que no estén autorizados en esa política.');
+  }
+  const rel = scanRelativeAssets(htmlText);
+  if (rel.length) w.push('El Publicador empaqueta un único HTML. Estas rutas parecen necesitar archivos adicionales que no se están subiendo: ' + rel.slice(0,5).join(', '));
+  if (/localStorage|IndexedDB/.test(htmlText)) {
+    w.push('Tu app guarda datos en el dispositivo. Al desinstalar el APK, esos datos se borran.');
+  }
+  return w;
+}
+function renderWarns() {
+  const w = checkHtml();
+  $('#warns').innerHTML = w.map(t => '<div class="warn"></div>').join('');
+  $('#warns').querySelectorAll('.warn').forEach((el, i) => el.textContent = '⚠ ' + w[i]);
+}
+
+/* ---------- Archivo y campos ---------- */
+$('#pick').onclick = () => $('#fi').click();
+$('#fi').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (f.size === 0) { $('#fileMsg').textContent = '⚠ El archivo está vacío.'; return; }
+  htmlText = await f.text();
+  fileName = f.name;
+  $('#fileMsg').textContent = '✓ ' + f.name + ' · ' + Math.round(f.size / 1024) + ' KB';
+  if (!$('#appName').value) {
+    $('#appName').value = f.name.replace(/\.html?$/i, '').replace(/[_-]+/g, ' ').trim();
+    updateRepoHint();
+  }
+  renderWarns();
+};
+function updateRepoHint() {
+  const slug = slugify($('#appName').value);
+  $('#repoHint').textContent = slug ? 'Repositorio: ' + slug + ' · Paquete Android: se genera automáticamente.' : 'Se usará como nombre del repositorio y de la app.';
+}
+$('#appName').oninput = updateRepoHint;
+$('#inet').onchange = renderWarns;
+$('#tok').oninput = () => {
+  const t = $('#tok').value.trim();
+  $('#tokLink').href = TOKEN_LINK;
+  if (t && !/^ghp_/.test(t)) {
+    $('#acct').textContent = 'Este token no parece de GitHub. Revisa que lo hayas copiado completo.';
+  } else {
+    $('#acct').textContent = '';
+  }
+};
+$('#eye').onclick = () => {
+  const t = $('#tok');
+  const show = t.type === 'password';
+  t.type = show ? 'text' : 'password';
+  $('#eye').textContent = show ? 'Ocultar' : 'Ver';
+};
+$('#tokLink').href = TOKEN_LINK;
+
+/* ---------- Mis apps (sin token) ---------- */
+function loadApps() {
+  try { const a = JSON.parse(localStorage.getItem(APPS_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function saveApp(rec) {
+  const list = loadApps().filter(x => x.repo !== rec.repo || x.owner !== rec.owner);
+  list.unshift(rec);
+  try { localStorage.setItem(APPS_KEY, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+  renderApps();
+}
+function renderApps() {
+  const box = $('#apps');
+  const list = loadApps();
+  box.innerHTML = '';
+  if (!list.length) {
+    box.innerHTML = '<p class="empty">Aún no has creado ningún APK. Aparecerán aquí para descargarlos de nuevo o actualizarlos.</p>';
+    return;
+  }
+  list.forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'app-item';
+    const t = document.createElement('b');
+    t.textContent = a.name;
+    const s = document.createElement('small');
+    s.textContent = new Date(a.when).toLocaleString('es') + (a.apk ? '' : ' · sin APK todavía');
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    const apkUrl = typeof a.apk === 'string' ? a.apk : (a.apk && a.apk.url ? a.apk.url : '');
+    if (apkUrl) {
+      const x = document.createElement('a');
+      x.className = 'btn pri'; x.target = '_blank'; x.rel = 'noopener noreferrer';
+      x.href = apkUrl; x.textContent = 'Descargar APK';
+      acts.appendChild(x);
+    }
+    const r = document.createElement('a');
+    r.className = 'btn'; r.target = '_blank'; r.rel = 'noopener noreferrer';
+    r.href = a.repoUrl; r.textContent = 'Repositorio';
+    acts.appendChild(r);
+    const u = document.createElement('button');
+    u.className = 'btn'; u.type = 'button'; u.textContent = 'Actualizar';
+    u.onclick = () => {
+      $('#appName').value = a.name;
+      updateRepoHint();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setSx('Elige el HTML actualizado y pulsa CREAR APK. Se actualizará el mismo repositorio.', '');
+    };
+    acts.appendChild(u);
+    d.append(t, s, acts);
+    box.appendChild(d);
+  });
+}
+
+/* ---------- Proceso principal ---------- */
+async function createApk() {
+  if (busy) return;
+  const tok = $('#tok').value.trim();
+  const name = $('#appName').value.trim();
+  if (!htmlText) return setSx('Elige primero el archivo HTML de tu app (paso 1).', 'er');
+  if (!name) return setSx('Escribe el nombre de la app (paso 1).', 'er');
+  if (!tok) {
+    $('#tokCard').hidden = false;
+    $('#tokCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#tok').focus();
+    return setSx('Pega tu token de GitHub en el apartado 1 y vuelve a pulsar CREAR APK.', 'er');
+  }
+  const repo = slugify(name);
+  if (!repo) return setSx('El nombre debe contener letras o números.', 'er');
+
+  busy = true;
+  trace = [];
+  lastError = '';
+  $('#result').hidden = true;
+  $('#copyTrace').hidden = true;
+  $('#traceView').hidden = true;
+  $('#resTitle').textContent = '';
+  $('#resTitle').className = 'ok';
+  $('#go').disabled = true;
+  $('#go').textContent = 'CREANDO…';
+  resetSteps();
+  setSx('Comprobando tu cuenta…');
+  setStep(0);
+  setBar(4);
+  let ok = false;
+
+  try {
+    // 1. Cuenta
+    const u = await gh(tok, 'GET', '/user');
+    if (!u.ok) fail(explain(u, 'No se pudo validar la cuenta'));
+    const login = u.d.login;
+    const pkg = pkgFor(login, repo);
+    setStep(1);
+    setBar(12);
+
+    // 2. Repositorio: crear o reutilizar
+    setSx('Preparando el repositorio…');
+    let info = null;
+    const ex = await gh(tok, 'GET', '/repos/' + login + '/' + repo);
+    if (ex.ok) {
+      if (!confirm('Ya tienes un repositorio llamado "' + repo + '". ¿Actualizarlo con esta versión?')) {
+        fail('Cancelado. Cambia el nombre de la app para crear otro repositorio.');
+      }
+      info = ex.d;
+      if (info.private) {
+        if (!confirm('Este repositorio es PRIVADO. Para que el enlace de descarga de la APK funcione sin iniciar sesión, debe hacerse público. ¿Autorizas cambiar su visibilidad a PÚBLICO?')) {
+          fail('El repositorio sigue siendo privado. No se puede ofrecer una descarga pública de la APK.');
+        }
+        const vis = await gh(tok, 'PATCH', '/repos/' + login + '/' + repo, { private: false });
+        if (!vis.ok) fail(explain(vis, 'No se pudo hacer público el repositorio'));
+        info = vis.d;
+      }
+    } else if (ex.status === 404) {
+      if (!confirm('Se creará un repositorio PÚBLICO en GitHub. El HTML y el código Android podrán ser vistos por cualquiera. ¿Deseas continuar?')) {
+        fail('Creación cancelada. No se publicó ningún repositorio.');
+      }
+      const c = await gh(tok, 'POST', '/user/repos', {
+        name: repo,
+        description: safeText($('#desc').value) || 'Aplicación publicada con Publicador APK',
+        private: false,
+        auto_init: true,
+        has_issues: false,
+        has_projects: false,
+        has_wiki: false
+      });
+      if (!c.ok) fail(explain(c, 'No se pudo crear el repositorio'));
+      info = c.d;
+    } else {
+      fail(explain(ex, 'No se pudo consultar el repositorio'));
+    }
+    const branch = info.default_branch || 'main';
+    setBar(22);
+
+    // 3. Subir el código con una sola confirmación (blobs → árbol → commit → rama)
+    setStep(2);
+    setSx('Subiendo el código…');
+    let head = null;
+    for (let i = 0; i < 8 && !head; i++) {
+      const r = await gh(tok, 'GET', '/repos/' + login + '/' + repo + '/git/ref/heads/' + encodeURIComponent(branch));
+      if (r.ok) head = r.d.object.sha;
+      else await sleep(2000);
+    }
+    if (!head) fail('El repositorio aún no está listo. Espera un minuto y vuelve a pulsar CREAR APK.');
+    const parent = await gh(tok, 'GET', '/repos/' + login + '/' + repo + '/git/commits/' + head);
+    if (!parent.ok) fail(explain(parent, 'No se pudo leer el repositorio'));
+
+    const files = buildFiles({
+      name, repo, pkg, html: htmlText,
+      desc: $('#desc').value.trim(),
+      ver: $('#ver').value.trim(),
+      inet: $('#inet').value === 'yes',
+      author: $('#author').value.trim(),
+      year: new Date().getFullYear()
+    });
+
+    const tree = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const b = await gh(tok, 'POST', '/repos/' + login + '/' + repo + '/git/blobs', { content: f.content, encoding: 'utf-8' });
+      if (!b.ok) fail(explain(b, 'No se pudo subir ' + f.path));
+      tree.push({ path: f.path, mode: '100644', type: 'blob', sha: b.d.sha });
+      setBar(22 + Math.round(((i + 1) / files.length) * 30));
+    }
+    const t = await gh(tok, 'POST', '/repos/' + login + '/' + repo + '/git/trees', { base_tree: parent.d.tree.sha, tree });
+    if (!t.ok) fail(explain(t, 'No se pudo preparar el código'));
+    const cm = await gh(tok, 'POST', '/repos/' + login + '/' + repo + '/git/commits', {
+      message: 'Publicado con Publicador APK (v' + safeVer($('#ver').value) + ')',
+      tree: t.d.sha,
+      parents: [head]
+    });
+    if (!cm.ok) fail(explain(cm, 'No se pudo crear la versión'));
+    const rf = await gh(tok, 'PATCH', '/repos/' + login + '/' + repo + '/git/refs/heads/' + encodeURIComponent(branch), { sha: cm.d.sha, force: false });
+    if (!rf.ok) fail(explain(rf, 'ref'));
+    setBar(56);
+
+    // 4. Activar explícitamente el flujo y seguir ESTA ejecución
+    setStep(3);
+    setSx('Activando la compilación en GitHub…');
+    const wf = await gh(tok, 'GET', '/repos/' + login + '/' + repo + '/actions/workflows/' + WORKFLOW_FILE);
+    if (!wf.ok) fail(explain(wf, 'No se encuentra el flujo ' + WORKFLOW_FILE + '. Comprueba que se haya publicado en la rama principal.'));
+    if (wf.d.state !== 'active') {
+      const en = await gh(tok, 'PUT', '/repos/' + login + '/' + repo + '/actions/workflows/' + WORKFLOW_FILE + '/enable');
+      if (!en.ok && en.status !== 204) fail(explain(en, 'No se pudo activar el flujo de compilación'));
+    }
+    const dispatch = await gh(tok, 'POST', '/repos/' + login + '/' + repo + '/actions/workflows/' + WORKFLOW_FILE + '/dispatches', { ref: branch });
+    if (!dispatch.ok && dispatch.status !== 204) fail(explain(dispatch, 'GitHub no aceptó iniciar la compilación'));
+    setSx('GitHub aceptó la orden. Identificando la ejecución correspondiente…');
+    const run = await waitBuild(tok, login, repo, branch, cm.d.sha);
+    setBar(88);
+
+    // 5. Localizar la APK de esa ejecución, no la última publicación anterior
+    setStep(4);
+    setSx('Preparando el enlace de descarga de la compilación recién terminada…');
+    const apk = await findApk(tok, login, repo, run);
+    if (!apk) fail('La compilación terminó pero no encuentro el APK. Revisa la pestaña Actions del repositorio.');
+    allDone();
+    setBar(100);
+
+    const repoUrl = 'https://github.com/' + login + '/' + repo;
+    saveApp({ name, repo, owner: login, apk, repoUrl, when: Date.now() });
+    $('#resTitle').textContent = '¡APK listo! Publicación ' + apk.tag + ' · ' + (apk.size / 1024 / 1024).toFixed(1) + ' MB';
+    $('#apkLink').onclick = null;
+    $('#apkLink').textContent = 'Descargar APK';
+    $('#apkLink').href = apk.url;
+    $('#repoLink').href = repoUrl;
+    $('#runLink').href = run.html_url;
+    $('#copyApk').hidden = false;
+    $('#result').hidden = false;
+    lastError = '';
+    ok = true;
+    setSx('Terminado. Descarga el APK desde el botón.', 'ok');
+  } catch (e) {
+    if (e instanceof Stop) lastError = e.message;
+    else if (e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(e.message)) {
+      lastError = 'No puedo conectarme con GitHub desde este navegador. Prueba: 1) abre https://api.github.com en este mismo navegador; 2) apaga el VPN, el DNS privado y los bloqueadores de anuncios; 3) cambia de red (Wi-Fi o datos móviles).';
+    }
+    else lastError = 'Error inesperado: ' + e.message;
+    setSx(lastError, 'er');
+    log('ERROR: ' + lastError);
+    $('#copyTrace').hidden = false;
+    $('#copyApk').hidden = true;
+    $('#result').hidden = false;
+    $('#resTitle').textContent = lastError;
+    $('#resTitle').className = 'er';
+    $('#traceView').hidden = true;
+    $('#apkLink').removeAttribute('href');
+    $('#repoLink').removeAttribute('href');
+    $('#runLink').removeAttribute('href');
+    $('#apkLink').textContent = 'Reintentar';
+    $('#apkLink').onclick = e2 => { e2.preventDefault(); createApk(); };
+  } finally {
+    $('#tok').value = '';
+    $('#go').disabled = false;
+    $('#go').textContent = 'CREAR APK';
+    busy = false;
+    if (!ok) setStep(-1);
+  }
+}
+
+async function waitBuild(tok, login, repo, branch, sha) {
+  const base = '/repos/' + login + '/' + repo + '/actions';
+  const listPath = base + '/workflows/' + WORKFLOW_FILE + '/runs?branch=' + encodeURIComponent(branch) + '&event=workflow_dispatch&head_sha=' + encodeURIComponent(sha) + '&per_page=100';
+  const t0 = Date.now();
+  let run = null;
+  let lastListError = '';
+  while (Date.now() - t0 < 30 * 60 * 1000) {
+    await sleep(run ? 12000 : 7000);
+    if (!run) {
+      const r = await gh(tok, 'GET', listPath);
+      if (r.ok && r.d && Array.isArray(r.d.workflow_runs)) {
+        run = r.d.workflow_runs.find(x => x.head_sha === sha && x.event === 'workflow_dispatch') || null;
+      } else if (r.status === 401 || r.status === 403) {
+        fail(explain(r, 'No se pueden consultar las ejecuciones. El token necesita acceso de lectura a Actions.'));
+      } else {
+        lastListError = 'GitHub respondió ' + r.status + ' al consultar las ejecuciones.';
+      }
+      if (!run && Date.now() - t0 > 5 * 60 * 1000) {
+        fail('GitHub aceptó la orden, pero no apareció una ejecución asociada al commit publicado. ' + lastListError + ' Abre Actions para comprobar el flujo: https://github.com/' + login + '/' + repo + '/actions');
+      }
+      if (run) log('Ejecución identificada: #' + run.run_number + ' · ID ' + run.id + ' · ' + run.html_url);
+      continue;
+    }
+    const r = await gh(tok, 'GET', base + '/runs/' + run.id);
+    if (!r.ok) {
+      if (r.status === 401 || r.status === 403) fail(explain(r, 'El token no puede leer el estado de la compilación'));
+      continue;
+    }
+    const d = r.d;
+    const mins = Math.floor((Date.now() - t0) / 60000);
+    setSx('Compilación #' + d.run_number + ': ' + (d.status === 'completed' ? 'finalizada' : d.status === 'queued' ? 'en cola' : 'en curso') + (d.status === 'completed' ? '' : ' · ' + mins + ' min'));
+    if (d.status === 'completed') {
+      if (d.conclusion === 'success') return d;
+      let details = '';
+      const jobs = await gh(tok, 'GET', base + '/runs/' + run.id + '/jobs?per_page=100');
+      if (jobs.ok && jobs.d && Array.isArray(jobs.d.jobs)) {
+        details = jobs.d.jobs.map(j => j.name + ': ' + j.conclusion).join(' · ');
+      }
+      const url = d.html_url || run.html_url;
+      fail('GitHub terminó la compilación con resultado «' + (d.conclusion || 'desconocido') + '». ' + details + ' Registro: ' + url);
+    }
+  }
+  fail('La compilación superó los 30 minutos. Revisa esta ejecución en GitHub: ' + (run && run.html_url ? run.html_url : 'https://github.com/' + login + '/' + repo + '/actions'));
+}
+
+async function findApk(tok, login, repo, run) {
+  const tag = 'v' + run.run_number;
+  for (let i = 0; i < 18; i++) {
+    const r = await gh(tok, 'GET', '/repos/' + login + '/' + repo + '/releases/tags/' + encodeURIComponent(tag));
+    if (r.ok) {
+      const a = (r.d.assets || []).find(x => /\.apk$/i.test(x.name) && Number(x.size) > 0);
+      if (a) return { url: a.browser_download_url, tag: r.d.tag_name, size: a.size, runUrl: run.html_url };
+    } else if (r.status === 401 || r.status === 403) {
+      fail(explain(r, 'No se puede consultar la publicación de la APK'));
+    }
+    await sleep(4000);
+  }
+  fail('La ejecución terminó correctamente, pero no apareció la APK en el Release ' + tag + '. Revisa el registro: ' + run.html_url);
+}
+
+$('#go').onclick = createApk;
+
+$('#copyApk').onclick = async () => {
+  const a = $('#apkLink').href;
+  if (!a) return;
+  try { await navigator.clipboard.writeText(a); setSx('Enlace copiado.', 'ok'); }
+  catch (e) { setSx('No se pudo copiar. Mantén pulsado el enlace y elige Copiar.', 'er'); }
+};
+$('#downloadSelf').onclick = () => {
+  const source = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([source], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'Publicador-APK-mejorado.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+};
+
+$('#copyTrace').onclick = async () => {
+  const txt = 'Publicador APK · informe de compilación\n' + (lastError || '(sin error)') + '\n\n' + trace.join('\n') + '\n\n' + navigator.userAgent;
+  const view = $('#traceView');
+  view.value = txt;
+  view.hidden = false;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Portapapeles no disponible');
+    await navigator.clipboard.writeText(txt);
+    setSx('Informe copiado. El error original permanece visible arriba.', 'ok');
+  } catch (e) {
+    view.focus(); view.select();
+    setSx('Android no permitió copiarlo automáticamente. El informe está desplegado: mantén pulsado el texto para seleccionarlo y copiarlo.', 'er');
+  }
+};
+
+/* ---------- Arranque ---------- */
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+theme(savedTheme === 'dark' ? 'dark' : 'light');
+renderApps();
+</script>
+</body>
+</html>
